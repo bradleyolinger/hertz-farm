@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hertz Farm Management Database</title>
+<meta name="claude:search" content="A one-page website for a student database design project about Hertz Farm Management, a Midwest farmland asset management company. Visitors read the business problem and proposed solution, explore an interactive entity-relationship diagram of employees, clients, properties, appraisals and auctions, and see which tables answer each business question. Styled like a farm field poster in deep greens and wheat gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, confident, agricultural — a class project presented like a land company's own site
+   IDEA: a plat map / field survey — properties as parcels, tables as surveyed plots joined by fence lines
+   PICTURE: layered rolling field strips at sunrise in the hero; the ERD itself as the working picture
+   COLOUR and TYPE: field green dominant, wheat gold accent, soil brown support on white; Archivo 800 + Public Sans
+   LAYOUT: full-width bands, sticky section links, ERD wide in the middle, questions beside it */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a13);--ink:light-dark(#14211a,#e8efe9);--mute:light-dark(#4b5b51,#a9b8ae);--field:light-dark(#1f4d33,#2f6b48);--deep:light-dark(#163826,#0a1510);--wheat:#e8b93c;--soil:light-dark(#7a4f2c,#c08a5b);--card:light-dark(#f3f6f2,#17261c);--line:light-dark(#cfd8d1,#2c3f33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800}h3{font-size:20px;font-weight:600}
+p{max-width:68ch}.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scroll-behavior:smooth}
+.lede{font-size:17px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff;display:flex;gap:4px;align-items:center;padding:0 max(5vw,16px);white-space:nowrap}
+nav b{font-family:Archivo;font-weight:800;margin-right:16px;padding:14px 0}
+nav a{color:#d9e6dc;text-decoration:none;padding:14px 10px;font-size:15px;border-bottom:3px solid transparent}
+nav a:hover,nav a:focus-visible{color:#fff;border-color:var(--wheat);outline:none}
+@media(max-width:900px){nav{position:static}}
+</style>
+<nav class="scroll" aria-label="Sections"><b>Hertz Farm Management</b><a href="#about">About</a><a href="#problem">Problem</a><a href="#model">Data model</a><a href="#clients">Client data</a><a href="#questions">Questions</a><a href="#offices">Offices</a><a href="#team">Team</a></nav>
+
+<style>
+.hero{background:var(--field);color:#fff;position:relative;overflow:hidden;padding:0}
+.hero .txt{position:relative;z-index:2;padding:clamp(36px,6vw,80px) max(5vw,16px) 0;max-width:1240px;margin:0 auto}
+.hero h1{font-size:clamp(38px,6vw,64px);font-weight:800;margin-bottom:.3em}
+.hero p{color:#e3ede5;font-size:17px}
+.hero .tag{display:inline-block;background:var(--wheat);color:#1b1404;font-weight:600;padding:4px 12px;border-radius:4px;font-size:14px;margin-bottom:18px}
+.hero svg{display:block;width:100%;height:clamp(200px,30vw,340px);margin-top:12px}
+.stats{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:22px}
+.stats div{font-size:14px;color:#cfe0d4}.stats strong{display:block;font-family:Archivo;font-size:clamp(26px,3vw,34px);color:#fff}
+</style>
+<header class="hero">
+  <div class="txt">
+    <span class="tag">MIS 3200 Final Project · Team 9</span>
+    <h1>One source of truth for farmland management</h1>
+    <p>A relational database design, with a generated client dataset, that brings Hertz Farm Management's clients, properties, appraisals, auctions and employees out of scattered spreadsheets and into one system.</p>
+    <div class="stats">
+      <div><strong>1946</strong>Founded by Carl Hertz</div>
+      <div><strong>~140</strong>Employees across the US</div>
+      <div><strong>14</strong>Offices in 5 states</div>
+      <div><strong>6</strong>Tables in the model</div>
+      <div><strong>50</strong>Client records generated</div>
+    </div>
+  </div>
+  <svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4d33"/><stop offset="1" stop-color="#f1c75a"/></linearGradient>
+      <pattern id="rows" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><rect width="18" height="18" fill="#3c7a4c"/><rect width="18" height="5" fill="#2f6a40"/></pattern>
+      <pattern id="rows2" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(6)"><rect width="14" height="14" fill="#d9a73a"/><rect width="14" height="4" fill="#c48f2a"/></pattern>
+    </defs>
+    <rect width="1200" height="340" fill="url(#sky)"/>
+    <circle cx="930" cy="190" r="70" fill="#ffe08a" opacity=".85"/>
+    <path d="M0 210 C200 170 380 200 560 180 S900 150 1200 190 V340 H0Z" fill="#4f8a5a"/>
+    <path d="M0 240 C220 205 420 250 640 220 S980 200 1200 230 V340 H0Z" fill="url(#rows2)"/>
+    <path d="M0 275 C260 245 520 290 760 262 S1040 250 1200 272 V340 H0Z" fill="url(#rows)"/>
+    <path d="M0 310 C300 290 600 320 900 300 S1100 296 1200 305 V340 H0Z" fill="#7a4f2c"/>
+    <g transform="translate(250 150)">
+      <rect x="0" y="30" width="70" height="52" fill="#9c2f22"/><path d="M-6 32 L35 0 L76 32Z" fill="#6e1f17"/>
+      <rect x="25" y="52" width="20" height="30" fill="#f4ead6"/><rect x="78" y="10" width="20" height="72" rx="10" fill="#c9c2b4"/><rect x="78" y="10" width="20" height="10" rx="5" fill="#9e978a"/>
+    </g>
+    <g stroke="#5a3a20" stroke-width="3"><line x1="0" y1="300" x2="1200" y2="285"/></g>
+    <g fill="#5a3a20"><rect x="80" y="286" width="5" height="22"/><rect x="300" y="282" width="5" height="22"/><rect x="520" y="279" width="5" height="22"/><rect x="740" y="277" width="5" height="22"/><rect x="960" y="274" width="5" height="22"/></g>
+  </svg>
+</header>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.svc{display:grid;gap:10px}
+.svc div{background:var(--card);border-left:5px solid var(--field);padding:14px 16px;border-radius:4px}
+.svc b{display:block;font-family:Archivo}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="about"><div class="wrap two">
+  <div>
+    <h2>About the business</h2>
+    <p>Hertz Farm Management is a farmland asset management company in the Midwest, founded by Carl Hertz in 1946. It oversees and manages agricultural land for owners who do not farm the land themselves.</p>
+    <p>Hertz specializes in farmland asset management, giving personalized service to help clients meet their farmland ownership and investment goals. Its main goals are to look after clients' best interests and increase the net return on their assets, while ensuring stewardship of the land.</p>
+    <p class="lede">Company site: <a href="https://www.hertz.ag/">hertz.ag</a></p>
+  </div>
+  <div class="svc">
+    <div><b>Professional farm management</b>Managing land on behalf of owners who don't farm it.</div>
+    <div><b>Farmland real estate</b>Buying and selling farmland, including through auctions.</div>
+    <div><b>Agricultural appraisals</b>Valuing farmland for clients over time.</div>
+  </div>
+</div></section>
+
+<style>
+#problem{background:var(--card)}
+.ps{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:20px;align-items:stretch}
+.ps article{background:var(--bg);padding:24px;border-radius:6px;border-top:6px solid var(--soil)}
+.ps article.sol{border-color:var(--field)}
+.ps .arrow{align-self:center;font-size:36px;color:var(--wheat);font-family:Archivo;font-weight:800}
+.ps ul{padding-left:1.1em;margin:.6em 0 0}
+@media(max-width:760px){.ps{grid-template-columns:minmax(0,1fr)}.ps .arrow{transform:rotate(90deg);justify-self:center}}
+</style>
+<section class="band" id="problem"><div class="wrap">
+  <h2>From scattered files to a single database</h2>
+  <div class="ps">
+    <article>
+      <h3>The problem</h3>
+      <p>Information about clients, properties, appraisals, auctions and employees is stored across multiple spreadsheets, emails and documents. That makes it hard for employees to:</p>
+      <ul><li>Quickly locate accurate information</li><li>Avoid duplicate or inconsistent records</li><li>Generate reports</li><li>Track business activity across multiple states and offices</li></ul>
+    </article>
+    <div class="arrow" aria-hidden="true">→</div>
+    <article class="sol">
+      <h3>The proposed solution</h3>
+      <p>A centralized relational database organized around five key categories: Employees, Clients, Properties, Appraisals and Auctions.</p>
+      <ul><li>Employee data tracks staff responsibilities</li><li>Client and property data set ownership and management relationships</li><li>Appraisals give each property a valuation history</li><li>Auction records track upcoming and completed sales</li></ul>
+      <p>The result: better data accuracy, less manual recordkeeping, simpler reporting, and one source of truth for daily operations and decisions.</p>
+    </article>
+  </div>
+</div></section>
+
+<style>
+.erd{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px 48px;align-items:start;padding:34px 10px 10px 34px;margin-top:20px}
+.erd>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.ent{position:relative;z-index:1;background:var(--bg);border:2px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:inherit;padding:0;transition:opacity .2s,border-color .2s;width:100%}
+.ent h4{margin:0;background:var(--field);color:#fff;font:600 15px Archivo;padding:8px 12px;letter-spacing:.02em}
+.ent ul{list-style:none;margin:0;padding:8px 12px;font-size:14px}
+.ent li{padding:2px 0;display:flex;gap:8px;align-items:baseline}
+.k{font-size:11px;font-weight:600;padding:0 5px;border-radius:3px;flex:none}
+.pk{background:var(--wheat);color:#1b1404}.fk{background:var(--soil);color:#fff}
+.ent:focus-visible{outline:3px solid var(--wheat);outline-offset:2px}
+.erd.sel .ent{opacity:.35}.erd.sel .ent.on{opacity:1;border-color:var(--wheat)}
+.erd path{fill:none;stroke:var(--mute);stroke-width:2;transition:opacity .2s,stroke .2s}
+.erd.sel path{opacity:.15}.erd.sel path.on{opacity:1;stroke:var(--wheat);stroke-width:3}
+.rl{position:absolute;z-index:2;transform:translate(-50%,-50%);background:var(--deep);color:#fff;font-size:13px;font-weight:600;padding:2px 8px;border-radius:10px;white-space:nowrap;pointer-events:none;transition:opacity .2s}
+.erd.sel .rl{opacity:.2}.erd.sel .rl.on{opacity:1;background:var(--wheat);color:#1b1404}
+.c1{grid-column:1;grid-row:1}.c3{grid-column:3;grid-row:1}.p{grid-column:2;grid-row:2}.a1{grid-column:1;grid-row:3}.a2{grid-column:2;grid-row:3;align-self:center}.a3{grid-column:3;grid-row:3}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:10px}
+.rels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-top:28px}
+.rels div{background:var(--card);padding:12px 14px;border-radius:6px;font-size:15px}
+.rels b{font-family:Archivo}
+.schema{background:var(--card);border-radius:6px;padding:16px 18px;font:14px/1.8 ui-monospace,Menlo,Consolas,monospace;margin-top:20px}
+.schema div{overflow-wrap:anywhere}
+.schema b{font-family:Archivo;font-weight:800}
+@media(max-width:760px){.erd{grid-template-columns:minmax(0,1fr);gap:14px;padding:0}.erd>svg,.rl{display:none}.erd>.ent{grid-column:1;grid-row:auto}}
+</style>
+<section class="band" id="model"><div class="wrap">
+  <h2>The data model</h2>
+  <p class="lede">Select a table to highlight what it connects to. Primary keys are marked PK, foreign keys FK.</p>
+  <div class="erd" id="erd">
+    <svg id="lines"></svg>
+  </div>
+  <div class="legend"><span><span class="k pk">PK</span> primary key</span><span><span class="k fk">FK</span> foreign key</span><span>Lines show relationships from your ERD; labels give the verb and cardinality.</span></div>
+  <div class="rels" id="rels"></div>
+  <h3 style="margin-top:32px">Relational schema</h3>
+  <div class="schema" id="schema"></div>
+  <h3 style="margin-top:32px">Business rules</h3>
+  <ul>
+    <li>A client can own multiple properties.</li>
+    <li>A property may receive multiple appraisals over time.</li>
+    <li>Auctions are associated with specific properties.</li>
+    <li>Employees conduct appraisals and manage auctions.</li>
+    <li>Management needs quick access to property and client information.</li>
+    <li>Property types include cropland, pasture, recreational and mixed use.</li>
+  </ul>
+</div></section>
+
+<style>
+.cl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:clamp(20px,3vw,40px);align-items:start;margin-top:20px}
+.mix{background:var(--card);border-radius:6px;padding:20px}
+.mix .bar{grid-template-columns:6.5em minmax(0,1fr) 2em;margin-top:10px}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools input{font:16px "Public Sans";padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);flex:1 1 220px;min-height:44px}
+.tools input:focus-visible,.chip:focus-visible{outline:3px solid var(--wheat);outline-offset:1px}
+.chip{font:600 14px "Public Sans";min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--field);border-color:var(--field);color:#fff}
+.tbox{max-height:560px;overflow:auto;border:2px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;background:var(--field);color:#fff;text-align:left;font:600 13px Archivo;padding:9px 10px;white-space:nowrap}
+td{padding:8px 10px;border-top:1px solid var(--line);white-space:nowrap}
+tbody tr:nth-child(even){background:var(--card)}
+.ty{font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--wheat);color:#1b1404}
+.count{font-size:14px;color:var(--mute);margin-top:8px}
+@media(max-width:860px){.cl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tbox{max-height:none;overflow:visible;border:0}th{position:static}td{white-space:normal}.stack tr{border-top:1px solid var(--line)}.stack td::before{color:var(--mute);font-size:12px}}
+</style>
+<section class="band" id="clients"><div class="wrap">
+  <h2>Client dataset: 50 records</h2>
+  <p class="lede">The Clients table filled with generated records from the Hertz Farm Management Enterprise Dataset. Real client information is confidential, so this data was randomly generated.</p>
+  <div class="cl">
+    <div class="mix">
+      <h3>Clients by type</h3>
+      <div id="mix"></div>
+      <p class="note">The dataset adds a <b>client_type</b> column (Individual, Trust, LLC, Corporation) that isn't yet in the CLIENTS table of the ERD or relational schema.</p>
+    </div>
+    <div>
+      <div class="tools" role="group" aria-label="Filter clients">
+        <input id="cq" type="search" placeholder="Search by ID, name, email or address" aria-label="Search clients">
+        <span id="chips"></span>
+      </div>
+      <div class="tbox"><table class="stack"><thead><tr><th>client_id</th><th>first_name</th><th>last_name</th><th>client_type</th><th>phone</th><th>email</th><th>mailing_address</th></tr></thead><tbody id="ct"></tbody></table></div>
+      <p class="count" id="cc"></p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#questions{background:var(--deep);color:#fff}
+#questions .lede{color:#b9cbbf}
+.qs{display:grid;gap:10px;margin-top:20px;counter-reset:q}
+.q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:8px;padding:14px 18px;color:#fff;font:inherit;text-align:left;cursor:pointer;min-height:44px;width:100%}
+.q::before{counter-increment:q;content:counter(q);font:800 26px Archivo;color:var(--wheat);width:1.2em}
+.q:hover,.q:focus-visible{border-color:var(--wheat);outline:none}
+.q span{font-size:17px}
+.q small{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.q small i{font-style:normal;font-size:12px;font-weight:600;background:var(--field);padding:2px 8px;border-radius:10px}
+@media(max-width:600px){.q{grid-template-columns:auto minmax(0,1fr)}.q small{grid-column:2;justify-content:flex-start}}
+</style>
+<section class="band" id="questions"><div class="wrap">
+  <h2>Questions the database will answer</h2>
+  <p class="lede">Each question uses the tables shown beside it. Select one to see those tables highlighted in the data model.</p>
+  <div class="qs" id="qs"></div>
+</div></section>
+
+<style>
+.bars{display:grid;gap:12px;margin-top:18px}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 2.5em;gap:12px;align-items:center}
+.bar .t{height:30px;background:var(--card);border-radius:4px;overflow:hidden}
+.bar .f{height:100%;background:var(--field);border-right:4px solid var(--wheat)}
+.bar b{font-family:Archivo;text-align:right}
+.coll{background:var(--card);border-radius:6px;padding:20px}
+</style>
+<section class="band" id="offices"><div class="wrap two">
+  <div>
+    <h2>14 offices, about 140 employees</h2>
+    <p>Hertz has about 140 employees across the US working out of 14 offices. That spread across states is part of why a centralized database matters.</p>
+    <div class="bars" id="bars"></div>
+  </div>
+  <div class="coll">
+    <h3>How the data was collected</h3>
+    <p>Ava's mom, Alison Easter, works for Hertz Farm Management. Initial data collection was over the phone, followed by email. Alison explained that Hertz has a very old system that is hard to manage, with no centralized database for comparing entities, and information spread across multiple platforms. That became the business problem.</p>
+    <p>Alison sent general company information by email. Most employee and client information is confidential, so data for the entities will be randomly generated.</p>
+  </div>
+</div></section>
+
+<style>
+#team{background:var(--card)}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:18px}
+.team div{background:var(--bg);border-radius:6px;padding:18px;border-bottom:5px solid var(--wheat)}
+.team b{display:block;font:800 20px Archivo}
+.team span{color:var(--mute)}
+footer{background:var(--deep);color:#b9cbbf;font-size:14px}
+footer a{color:#fff}
+</style>
+<section class="band" id="team"><div class="wrap">
+  <h2>Team 9</h2>
+  <div class="team">
+    <div><b>Ava Easter</b><span>Business Analyst &amp; Documentation</span></div>
+    <div><b>Alicia Corrigan</b><span>ERD &amp; Data Modeling</span></div>
+    <div><b>Bradley Olinger</b><span>Relational Data Model &amp; Database Developer</span></div>
+    <div><b>John Sigwarth</b><span>Data Generation &amp; Query Analyst</span></div>
+  </div>
+</div></section>
+<footer class="band"><div class="wrap">
+  MIS 3200 Final Project · Hertz Farm Management · Team 9 ·
+  <a href="https://lucid.app/lucidchart/213fd153-61f8-42b7-8cf0-0ce41c9981be/edit?view_items=sg-EEp1YyC4P&amp;page=0_0&amp;invitationId=inv_ea954f0d-e105-4a97-a306-520001dd06ca">Lucidchart ERD</a> ·
+  <a href="https://docs.google.com/presentation/d/19dbi_-69fdycziGw69OyNAkUOpQ2JxtJ5ckdApouH-k/edit?slide=id.h28c425c13443b1ec_0_78#slide=id.h28c425c13443b1ec_0_78">Google Slides</a>
+</div></footer>
+
+<script>
+{
+const T={
+ CLIENTS:{c:'c1',a:[['pk','client_id'],['','first_name'],['','last_name'],['','phone_number'],['','email'],['','mailing_address']]},
+ EMPLOYEES:{c:'c3',a:[['pk','employee_id'],['','name_first'],['','name_last'],['','phone'],['','DOB'],['','email'],['','hire_date'],['','job_title']]},
+ PROPERTIES:{c:'p',a:[['pk','property_id'],['','address'],['','acreage'],['','county'],['','state'],['','property_type'],['','purchase_date'],['fk','client_id'],['fk','employee_id']]},
+ APPRAISALS:{c:'a1',a:[['pk','appraisal_id'],['','appraisal_date'],['','estimated_value'],['fk','property_id'],['fk','employee_id']]},
+ AUCTION_PROPERTIES:{c:'a2',a:[['pk fk','auction_id'],['pk fk','property_id']]},
+ AUCTIONS:{c:'a3',a:[['pk','auction_id'],['','date'],['','time'],['','auctioneer'],['','location'],['','auction_type'],['','status'],['fk','employee_id']]}
+};
+const R=[
+ {a:'CLIENTS',b:'PROPERTIES',v:'owns',card:'1 : M',d:'A client owns zero or many properties; each property belongs to one client.'},
+ {a:'EMPLOYEES',b:'PROPERTIES',v:'manages',card:'1 : M',d:'An employee manages zero or many properties; each property has one managing employee.'},
+ {a:'PROPERTIES',b:'APPRAISALS',v:'evaluates',card:'1 : M',d:'A property can have zero or many appraisals over time; each appraisal is for one property.'},
+ {a:'EMPLOYEES',b:'APPRAISALS',v:'leads',card:'1 : M',d:'An employee leads zero or many appraisals; each appraisal is led by one employee.',route:'top'},
+ {a:'EMPLOYEES',b:'AUCTIONS',v:'runs',card:'1 : M',d:'An employee runs zero or many auctions; each auction is run by one employee.'},
+ {a:'PROPERTIES',b:'AUCTION_PROPERTIES',v:'listed in',card:'M : N',d:'Properties are listed in auctions. One auction can include many properties and a property can appear in many auctions, so AUCTION_PROPERTIES links them.'},
+ {a:'AUCTION_PROPERTIES',b:'AUCTIONS',v:'',card:'',d:''}
+];
+const Q=[
+ ['Which properties belong to a specific client?',['CLIENTS','PROPERTIES']],
+ ['How many properties does each client own?',['CLIENTS','PROPERTIES']],
+ ['When was a property last appraised, and what was its appraised value?',['PROPERTIES','APPRAISALS']],
+ ['Which employee performed a specific appraisal or managed a specific auction?',['EMPLOYEES','APPRAISALS','AUCTIONS']],
+ ['Which properties are currently scheduled for auction?',['PROPERTIES','AUCTION_PROPERTIES','AUCTIONS']]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const erd=document.getElementById('erd'),svg=document.getElementById('lines');
+erd.insertAdjacentHTML('beforeend',Object.entries(T).map(([n,t])=>`<button class="ent ${t.c}" data-t="${n}" aria-pressed="false"><h4>${n}</h4><ul>${t.a.map(([k,f])=>`<li>${k?k.split(' ').map(x=>`<span class="k ${x}">${x.toUpperCase()}</span>`).join(''):'<span class="k" style="visibility:hidden">FK</span>'}${esc(f)}</li>`).join('')}</ul></button>`).join('')+R.map((r,i)=>r.v?`<span class="rl" data-r="${i}">${r.v} · ${r.card}</span>`:'').join(''));
+document.getElementById('rels').innerHTML=R.filter(r=>r.v).map(r=>`<div><b>${r.a} ${r.v} ${r.b==='AUCTION_PROPERTIES'?'AUCTIONS':r.b}</b> (${r.card})<br>${r.d}</div>`).join('');
+const S=[['EMPLOYEES','*employee_id, name_first, name_last, phone, DOB, email, hire_date, job_title'],['CLIENTS','*client_id, first_name, last_name, phone_number, email, mailing_address'],['PROPERTIES','*property_id, address, acreage, county, state, property_type, purchase_date, /client_id/, /employee_id/'],['AUCTIONS','*auction_id, date, time, auctioneer, location, auction_type, status, /employee_id/'],['AUCTION_PROPERTIES','*/auction_id/, */property_id/'],['APPRAISALS','*appraisal_id, appraisal_date, estimated_value, /property_id/, /employee_id/']];
+document.getElementById('schema').innerHTML=S.map(([n,a])=>`<div><b>${n}</b> (${a})</div>`).join('')+'<div style="font-family:Public Sans;margin-top:8px;color:var(--mute)">* primary key · /…/ foreign key</div>';
+
+function box(n){const e=erd.querySelector(`[data-t="${n}"]`),o=erd.getBoundingClientRect(),r=e.getBoundingClientRect();return{l:r.left-o.left,t:r.top-o.top,r:r.right-o.left,b:r.bottom-o.top,cx:(r.left+r.right)/2-o.left,cy:(r.top+r.bottom)/2-o.top}}
+function draw(){
+ if(getComputedStyle(svg).display==='none')return;
+ let out='';
+ R.forEach((r,i)=>{
+  const A=box(r.a),B=box(r.b);let d,lx,ly;
+  if(r.route==='top'){const y=12,x=12;d=`M${A.cx} ${A.t} V${y} H${x} V${B.cy} H${B.l}`;lx=x+60;ly=y;}
+  else if(Math.abs(A.cx-B.cx)<4){d=`M${A.cx} ${A.b} V${B.t}`;lx=A.cx;ly=(A.b+B.t)/2;}
+  else if(Math.abs(A.cy-B.cy)<B.b-B.t&&A.b>B.t){const y=(Math.max(A.t,B.t)+Math.min(A.b,B.b))/2;d=`M${A.r} ${y} H${B.l}`;lx=(A.r+B.l)/2;ly=y;}
+  else if(r.b==='AUCTIONS'){d=`M${A.cx} ${A.b} V${B.t}`;lx=A.cx;ly=(A.b+B.t)/2;}
+  else{const sx=A.cx<B.cx?A.r:A.l,ex=B.cx+(A.cx<B.cx?-30:30),my=A.cy;d=`M${sx} ${my} H${ex} V${B.t}`;lx=(sx+ex)/2;ly=my;if(A.t>B.t){d=`M${A.cx} ${A.b} V${B.cy} H${B.cx<A.cx?B.r:B.l}`;lx=A.cx;ly=(A.b+B.cy)/2;}}
+  out+=`<path data-r="${i}" d="${d}"/>`;
+  const L=erd.querySelector(`.rl[data-r="${i}"]`);if(L){L.style.left=lx+'px';L.style.top=ly+'px';}
+ });
+ svg.innerHTML=out;apply();
+}
+let act=[];
+function apply(){
+ erd.classList.toggle('sel',act.length>0);
+ erd.querySelectorAll('.ent').forEach(e=>{const on=act.includes(e.dataset.t);e.classList.toggle('on',on);e.setAttribute('aria-pressed',on)});
+ R.forEach((r,i)=>{const on=act.includes(r.a)&&act.includes(r.b);erd.querySelectorAll(`[data-r="${i}"]`).forEach(x=>x.classList.toggle('on',on))});
+}
+erd.addEventListener('click',e=>{const b=e.target.closest('.ent');if(!b)return;const n=b.dataset.t;
+ if(act.length&&act[0]===n&&act._single){act=[];}else{act=[n,...R.filter(r=>r.a===n||r.b===n).map(r=>r.a===n?r.b:r.a)];if(n==='PROPERTIES')act.push('AUCTIONS');if(n==='AUCTIONS')act.push('PROPERTIES');act._single=true;}apply();});
+document.getElementById('qs').innerHTML=Q.map(([q,t],i)=>`<button class="q" data-i="${i}"><span>${esc(q)}</span><small>${t.map(x=>`<i>${x}</i>`).join('')}</small></button>`).join('');
+document.getElementById('qs').addEventListener('click',e=>{const b=e.target.closest('.q');if(!b)return;act=Q[b.dataset.i][1].slice();apply();document.getElementById('model').scrollIntoView();});
+const O=[['Iowa',6],['Illinois',4],['Nebraska',2],['Minnesota',1],['Arizona',1]];
+document.getElementById('bars').innerHTML=O.map(([s,n])=>`<div class="bar"><span>${s}</span><div class="t"><div class="f" style="width:${n/6*100}%"></div></div><b>${n}</b></div>`).join('');
+
+const C=[["C001", "Client1", "Thomas", "Individual", "641-555-2000", "client1@mail.com", "100 Main St"], ["C002", "Client2", "Taylor", "Individual", "641-555-2001", "client2@mail.com", "101 Main St"], ["C003", "Client3", "Taylor", "Trust", "641-555-2002", "client3@mail.com", "102 Main St"], ["C004", "Client4", "Miller", "LLC", "641-555-2003", "client4@mail.com", "103 Main St"], ["C005", "Client5", "Jones", "Trust", "641-555-2004", "client5@mail.com", "104 Main St"], ["C006", "Client6", "Davis", "Corporation", "641-555-2005", "client6@mail.com", "105 Main St"], ["C007", "Client7", "Anderson", "Individual", "641-555-2006", "client7@mail.com", "106 Main St"], ["C008", "Client8", "Anderson", "Individual", "641-555-2007", "client8@mail.com", "107 Main St"], ["C009", "Client9", "Johnson", "Trust", "641-555-2008", "client9@mail.com", "108 Main St"], ["C010", "Client10", "Anderson", "Trust", "641-555-2009", "client10@mail.com", "109 Main St"], ["C011", "Client11", "Smith", "Individual", "641-555-2010", "client11@mail.com", "110 Main St"], ["C012", "Client12", "Smith", "LLC", "641-555-2011", "client12@mail.com", "111 Main St"], ["C013", "Client13", "Thomas", "Corporation", "641-555-2012", "client13@mail.com", "112 Main St"], ["C014", "Client14", "Taylor", "Trust", "641-555-2013", "client14@mail.com", "113 Main St"], ["C015", "Client15", "Thomas", "Trust", "641-555-2014", "client15@mail.com", "114 Main St"], ["C016", "Client16", "Johnson", "Individual", "641-555-2015", "client16@mail.com", "115 Main St"], ["C017", "Client17", "Jones", "Individual", "641-555-2016", "client17@mail.com", "116 Main St"], ["C018", "Client18", "Thomas", "Trust", "641-555-2017", "client18@mail.com", "117 Main St"], ["C019", "Client19", "Taylor", "Trust", "641-555-2018", "client19@mail.com", "118 Main St"], ["C020", "Client20", "Miller", "LLC", "641-555-2019", "client20@mail.com", "119 Main St"], ["C021", "Client21", "Williams", "Individual", "641-555-2020", "client21@mail.com", "120 Main St"], ["C022", "Client22", "Thomas", "Individual", "641-555-2021", "client22@mail.com", "121 Main St"], ["C023", "Client23", "Smith", "Corporation", "641-555-2022", "client23@mail.com", "122 Main St"], ["C024", "Client24", "Davis", "Individual", "641-555-2023", "client24@mail.com", "123 Main St"], ["C025", "Client25", "Brown", "Individual", "641-555-2024", "client25@mail.com", "124 Main St"], ["C026", "Client26", "Taylor", "Individual", "641-555-2025", "client26@mail.com", "125 Main St"], ["C027", "Client27", "Wilson", "LLC", "641-555-2026", "client27@mail.com", "126 Main St"], ["C028", "Client28", "Brown", "Corporation", "641-555-2027", "client28@mail.com", "127 Main St"], ["C029", "Client29", "Smith", "Corporation", "641-555-2028", "client29@mail.com", "128 Main St"], ["C030", "Client30", "Moore", "Individual", "641-555-2029", "client30@mail.com", "129 Main St"], ["C031", "Client31", "Williams", "Individual", "641-555-2030", "client31@mail.com", "130 Main St"], ["C032", "Client32", "Brown", "LLC", "641-555-2031", "client32@mail.com", "131 Main St"], ["C033", "Client33", "Jones", "Trust", "641-555-2032", "client33@mail.com", "132 Main St"], ["C034", "Client34", "Smith", "LLC", "641-555-2033", "client34@mail.com", "133 Main St"], ["C035", "Client35", "Davis", "Individual", "641-555-2034", "client35@mail.com", "134 Main St"], ["C036", "Client36", "Jones", "Trust", "641-555-2035", "client36@mail.com", "135 Main St"], ["C037", "Client37", "Jones", "Trust", "641-555-2036", "client37@mail.com", "136 Main St"], ["C038", "Client38", "Williams", "Individual", "641-555-2037", "client38@mail.com", "137 Main St"], ["C039", "Client39", "Davis", "Trust", "641-555-2038", "client39@mail.com", "138 Main St"], ["C040", "Client40", "Johnson", "Individual", "641-555-2039", "client40@mail.com", "139 Main St"], ["C041", "Client41", "Brown", "LLC", "641-555-2040", "client41@mail.com", "140 Main St"], ["C042", "Client42", "Taylor", "Corporation", "641-555-2041", "client42@mail.com", "141 Main St"], ["C043", "Client43", "Miller", "Individual", "641-555-2042", "client43@mail.com", "142 Main St"], ["C044", "Client44", "Miller", "Individual", "641-555-2043", "client44@mail.com", "143 Main St"], ["C045", "Client45", "Williams", "Individual", "641-555-2044", "client45@mail.com", "144 Main St"], ["C046", "Client46", "Moore", "Trust", "641-555-2045", "client46@mail.com", "145 Main St"], ["C047", "Client47", "Thomas", "Corporation", "641-555-2046", "client47@mail.com", "146 Main St"], ["C048", "Client48", "Williams", "LLC", "641-555-2047", "client48@mail.com", "147 Main St"], ["C049", "Client49", "Anderson", "Corporation", "641-555-2048", "client49@mail.com", "148 Main St"], ["C050", "Client50", "Taylor", "Trust", "641-555-2049", "client50@mail.com", "149 Main St"]];
+const TY=['Individual','Trust','LLC','Corporation'];
+document.getElementById('mix').innerHTML=TY.map(t=>{const n=C.filter(c=>c[3]===t).length;return `<div class="bar"><span>${t}</span><div class="t"><div class="f" style="width:${n/20*100}%"></div></div><b>${n}</b></div>`}).join('');
+let ft='All';
+const chips=document.getElementById('chips');
+chips.innerHTML=['All',...TY].map(t=>`<button class="chip" data-t="${t}" aria-pressed="${t==='All'}">${t}</button>`).join(' ');
+const H=['client_id','first_name','last_name','client_type','phone','email','mailing_address'];
+function rc(){const q=document.getElementById('cq').value.trim().toLowerCase();
+ const r=C.filter(c=>(ft==='All'||c[3]===ft)&&(!q||c.join(' ').toLowerCase().includes(q)));
+ document.getElementById('ct').innerHTML=r.length?r.map(c=>`<tr>${c.map((v,i)=>`<td data-l="${H[i]}">${i===3?`<span class="ty">${esc(v)}</span>`:esc(v)}</td>`).join('')}</tr>`).join(''):'<tr><td colspan="7">No clients match.</td></tr>';
+ document.getElementById('cc').textContent=`Showing ${r.length} of ${C.length} clients`;}
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;ft=b.dataset.t;chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));rc();});
+document.getElementById('cq').addEventListener('input',rc);
+rc();
+const ro=new ResizeObserver(draw);ro.observe(erd);
+if(document.fonts)document.fonts.ready.then(draw);
+}
+</script>
+</body>
